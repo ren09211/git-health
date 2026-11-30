@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>健康筆記｜體態進化紀錄 v0.5</title>
+<!-- 版號 v0.5　設計者：RenYang -->
+<style>
+:root{color-scheme:light;--bg:#eef2f8;--card:#fff;--soft:#f6f8fc;--ink:#172033;--muted:#5d6b82;--line:#dde4ee;--pri:#2563c9;--pri-soft:#e5eefc;--err:#b42318;--ok:#067647;--warn:#8a5a00;
+--input:#fff;--head:#eef3fa;--hero1:#1e4fa3;--hero2:#1f8a8a;--shadow:0 6px 20px rgba(23,42,80,.07);--c1:#2a78d6;--c2:#eb6834;--c3:#1baf7a;--grid:#e6ebf2;--axis:#667085;
+--g1:#2563c9;--g2:#d4671c;--g3:#25935f;--g4:#7c4dc4;--g5:#64748b}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0d1118;--card:#171d28;--soft:#1d2432;--ink:#e6ebf4;--muted:#9aa7bd;--line:#2c3547;--pri:#3f7fe0;--pri-soft:#1d3255;--err:#ff8a80;--ok:#5fd39a;--warn:#f0bd5a;
+--input:#111722;--head:#222b3c;--hero1:#172f5e;--hero2:#134f55;--shadow:0 6px 20px rgba(0,0,0,.35);--c1:#3987e5;--c2:#d95926;--c3:#199e70;--grid:#2a3344;--axis:#9aa7bd;
+--g1:#5b9bf0;--g2:#ee8a45;--g3:#42bd83;--g4:#a784e6;--g5:#8c9bb5}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Microsoft JhengHei","微軟正黑體",system-ui,-apple-system,"Noto Sans TC",sans-serif}
+header,main,footer{max-width:1200px;margin:0 auto;padding:12px 16px}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-top:14px;padding:20px 22px;border-radius:18px;background:linear-gradient(120deg,var(--hero1),var(--hero2));color:#fff;box-shadow:var(--shadow);max-width:1168px}
+@media(max-width:1200px){header{margin:12px 16px 0}}
+h1{font-size:34px;line-height:1.3;margin:0;letter-spacing:.06em;display:flex;flex-wrap:wrap;align-items:baseline;column-gap:14px}
+h1 small{font-size:18px;font-weight:400;letter-spacing:.1em;color:#dbeafe}
+@media(max-width:760px){h1{font-size:30px}h1 small{font-size:16px}} header .hint{color:#dbeafe}
+header .slogan{font-size:14px;margin-top:4px}
+header button{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.35);color:#fff}
+header button.pri{background:#fff;border-color:#fff;color:#163d80;font-weight:700}
+h2{font-size:17px;margin:0 0 12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+h2::before{content:"";width:5px;height:18px;border-radius:3px;background:var(--pri)}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px;box-shadow:var(--shadow)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:7px 14px;cursor:pointer;transition:filter .15s,transform .1s}
+button:hover{filter:brightness(1.08)} button:active{transform:translateY(1px)}
+:focus-visible{outline:3px solid #7fb0ff;outline-offset:1px}
+button.pri{background:var(--pri);border-color:var(--pri);color:#fff}
+button.danger{color:var(--err)}
+button.small{padding:3px 11px;font-size:13px;border-radius:999px}
+button[aria-pressed="true"]{background:var(--pri-soft);border-color:var(--pri);color:var(--ink)}
+.profile{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:14px}
+fieldset{border:1px solid var(--line);border-top:3px solid var(--g,var(--pri));border-radius:12px;margin:0 0 12px;padding:8px 12px 14px;min-width:0;background:var(--soft)}
+legend{font-weight:700;font-size:14px;padding:2px 10px;border-radius:999px;background:var(--g,var(--pri));color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:12px;align-items:start}
+label{display:flex;flex-direction:column;font-size:13px;color:var(--muted);gap:4px;min-width:0}
+label.inline{flex-direction:row;align-items:center;gap:6px}
+input,select,textarea{font:inherit;color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:7px 10px;background:var(--input);min-width:0}
+input[type=checkbox]{width:16px;height:16px}
+input.bad,textarea.bad{border-color:var(--err);box-shadow:0 0 0 2px color-mix(in srgb,var(--err) 25%,transparent)}
+textarea{width:100%;min-height:70px;resize:vertical}
+.ref:empty{display:none}
+.ref{display:block;font-size:11.5px;line-height:1.45;color:var(--muted)}
+.badge{display:inline-block;border-radius:999px;padding:0 7px;margin-right:4px;font-size:11px;font-weight:700;border:1px solid currentColor}
+.badge.ok{color:var(--ok)} .badge.warn{color:var(--warn)} .badge.bad{color:var(--err)} .badge.info{color:var(--pri)}
+.msg{white-space:pre-line;font-size:14px;margin:6px 0}
+.msg.err{color:var(--err)} .msg.ok{color:var(--ok)} .msg.warn{color:var(--warn)}
+.tablewrap{overflow:auto;max-height:460px;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:separate;border-spacing:0;font-size:13px;width:max-content;min-width:100%}
+th,td{padding:7px 11px;border-bottom:1px solid var(--line);border-right:1px solid var(--line);white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+th{position:sticky;top:0;background:var(--head);cursor:pointer;user-select:none;z-index:2}
+tbody tr:nth-child(even) td{background:var(--soft)} tbody tr:hover td{background:var(--pri-soft)}
+td:first-child,th:first-child{position:sticky;left:0;text-align:left;background:var(--card);z-index:1}
+th:first-child{background:var(--head);z-index:3}
+td.note{text-align:left;max-width:240px;overflow:hidden;text-overflow:ellipsis}
+.charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}
+.chart{border:1px solid var(--line);border-radius:14px;padding:12px;min-width:0;background:var(--soft)}
+.chart h3{margin:0 0 6px;font-size:14px}
+.plot{position:relative;height:270px}
+.zonekey{display:flex;flex-wrap:wrap;gap:4px 14px;justify-content:center;font-size:12px;color:var(--muted);margin-top:4px}
+.zonekey i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:4px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:center}
+.legend button{border:0;background:none;padding:2px;font-size:12px;display:flex;align-items:center;gap:5px}
+.legend button.off{opacity:.4;text-decoration:line-through}
+.legend i{width:14px;height:3px;display:inline-block}
+.tip{position:absolute;pointer-events:none;background:#0b1220;color:#fff;border:1px solid #475569;font-size:12px;border-radius:8px;padding:6px 9px;white-space:pre;display:none;z-index:5}
+.empty{display:flex;align-items:center;justify-content:center;height:100%;color:var(--muted);font-size:13px;text-align:center}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+.card{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--g,var(--pri));border-radius:14px;padding:12px 16px;box-shadow:var(--shadow)}
+.card span{display:block;font-size:12px;color:var(--muted)} .card span.badge{display:inline-block} .card b{font-size:27px;margin-right:8px}
+.card span.badge.ok{color:var(--ok)} .card span.badge.warn{color:var(--warn)} .card span.badge.bad{color:var(--err)} .card span.badge.info{color:var(--pri)}
+dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;width:min(640px,94vw);padding:18px}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+.mapgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;max-height:48vh;overflow:auto;align-items:center;margin:10px 0}
+.hint{font-size:12px;color:var(--muted);font-weight:400}
+footer{text-align:center;font-size:12px;color:var(--muted)}
+[hidden]{display:none!important}
+@media(max-width:760px){.charts{grid-template-columns:1fr}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}section{padding:12px}input,select,textarea{font-size:16px}input[type=date]{max-width:100%}}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>健康筆記<small>體態進化紀錄</small></h1><div class="hint slogan">把冰冷的「紀錄」變成隨手記錄的「小筆記」，認識自己的身體密碼</div></div>
+  <div class="row">
+    <button id="btnTheme" type="button"></button>
+    <button class="pri" id="btnExport">匯出 Excel 報表</button>
+    <button id="btnImport">匯入 CSV／Excel</button>
+    <button id="btnBackup">備份 JSON</button>
+    <button id="btnRestore">還原 JSON</button>
+    <input type="file" id="fileImport" accept=".csv,.xlsx,.xls,.txt" hidden>
+    <input type="file" id="fileRestore" accept=".json" hidden>
+  </div>
+</header>
+<main>
+  <div class="msg" id="globalMsg" role="status"></div>
+  <div class="cards" id="cards"></div>
+
+  <section>
+    <h2 id="formTitle">新增紀錄</h2>
+    <div class="profile">
+      <label>性別<span class="row" id="sex" role="group" aria-label="性別"><button type="button" data-sex="male">男性</button><button type="button" data-sex="female">女性</button></span></label>
+      <label>出生日期（用於計算年齡）<input id="birth" type="date" min="1900-01-01"></label>
+      <label>身高（cm）<input id="height" type="number" step="0.1" min="80" max="250" inputmode="decimal"></label>
+      <span class="hint" id="ageInfo" style="flex-basis:100%"></span>
+    </div>
+    <form id="form" novalidate></form>
+  </section>
+
+  <section>
+    <h2>紀錄列表 <span class="hint" id="count"></span></h2>
+    <div class="row" style="margin-bottom:10px">
+      <input id="search" type="search" placeholder="搜尋日期、備註、數值" aria-label="搜尋">
+      <label class="inline">起<input id="from" type="date"></label>
+      <label class="inline">迄<input id="to" type="date"></label>
+      <button id="btnClearFilter">清除篩選</button>
+    </div>
+    <div class="tablewrap"><table id="table"></table></div>
+    <div class="hint">點欄位標題可排序。日期區間與搜尋只影響此表格。</div>
+  </section>
+
+  <section>
+    <h2>趨勢圖表</h2>
+    <div class="row" id="ranges"></div>
+    <div class="hint" style="margin-top:4px">匯出 Excel 時，「趨勢圖表」會依目前的時間範圍、勾選的圖表與圖例顯示狀態產生。</div>
+    <div class="row" id="picks" style="margin-top:8px"></div>
+    <div class="charts" id="charts"></div>
+  </section>
+</main>
+<footer><div>參考範圍僅供健康紀錄參考，非醫療診斷；不同機型的判定標準可能不同。</div>版號 v0.5　設計者：RenYang　｜　資料只儲存在此瀏覽器，請定期備份</footer>
+
+<dialog id="mapDlg">
+  <h2>匯入欄位對應</h2>
+  <div class="hint">左邊是檔案欄位，右邊是系統欄位。請確認「紀錄日期」有對應到。</div>
+  <div class="mapgrid" id="mapGrid"></div>
+  <label class="inline"><input type="checkbox" id="overwrite"> 日期重複時，用檔案中有值的欄位覆蓋原紀錄（未勾選則略過）</label>
+  <div class="msg err" id="mapMsg"></div>
+  <div class="row" style="justify-content:flex-end"><button id="mapCancel">取消</button><button class="pri" id="mapOk">開始匯入</button></div>
+</dialog>
+
+<script>
+"use strict";
+/* ========== 1. 欄位定義（新增欄位只需改這裡） ========== */
+const F = (key,label,group,min,max,step,aliases=[]) => ({key,label,group,min,max,step,aliases});
+const FIELDS = [
+  F('weight','體重(kg)','基礎數值',20,300,0.01,['體重']),
+  F('fat','體脂肪率(%)','基礎數值',1,75,0.1,['體脂肪率','體脂率','體脂','體脂肪']),
+  F('visceral','內臟脂肪','基礎數值',0.5,60,0.5,['內臟脂肪等級','內臟脂肪指數']),
+  F('bmr','基礎代謝率(kcal)','基礎數值',500,5000,1,['基礎代謝率','基礎代謝','BMR']),
+  F('bmi','BMI','基礎數值',8,90,0.1),
+  F('age','體年齡','基礎數值',5,110,1,['身體年齡']),
+  F('sfAll','全身皮下脂肪(%)','皮下脂肪率',1,75,0.1,['全身皮下脂肪','全身皮下脂肪率','皮下脂肪全身','皮下脂肪率全身']),
+  F('sfTrunk','體幹皮下脂肪(%)','皮下脂肪率',1,75,0.1,['體幹皮下脂肪','體幹皮下脂肪率','皮下脂肪體幹','皮下脂肪率體幹']),
+  F('sfArms','兩腕皮下脂肪(%)','皮下脂肪率',1,75,0.1,['兩腕皮下脂肪','兩腕皮下脂肪率','皮下脂肪兩腕','皮下脂肪率兩腕']),
+  F('sfLegs','兩腳皮下脂肪(%)','皮下脂肪率',1,75,0.1,['兩腳皮下脂肪','兩腳皮下脂肪率','皮下脂肪兩腳','皮下脂肪率兩腳']),
+  F('smAll','全身骨骼筋率(%)','骨骼筋率',1,75,0.1,['全身骨骼筋率','骨骼筋率全身','全身骨骼肌率']),
+  F('smTrunk','體幹骨骼筋率(%)','骨骼筋率',1,75,0.1,['體幹骨骼筋率','骨骼筋率體幹','體幹骨骼肌率']),
+  F('smArms','兩腕骨骼筋率(%)','骨骼筋率',1,75,0.1,['兩腕骨骼筋率','骨骼筋率兩腕','兩腕骨骼肌率']),
+  F('smLegs','兩腳骨骼筋率(%)','骨骼筋率',1,75,0.1,['兩腳骨骼筋率','骨骼筋率兩腳','兩腳骨骼肌率']),
+];
+// 睡眠欄位：內部一律以「分鐘」儲存
+const SLEEP = [
+  ['slTotal','總睡眠',['總睡眠時間','睡眠時間','睡眠總時間']],['slDeep','深層',['深層睡眠','深睡']],
+  ['slLight','淺層',['淺層睡眠','淺睡']],['slRem','REM',['REM睡眠','快速動眼']],['slAwake','清醒',['清醒時間']]
+].map(([key,label,aliases])=>({key,label,aliases,group:'睡眠',sleep:true,min:0,max:1440}));
+const NOTE = {key:'note',label:'備註 (重訓/有氧)',aliases:['備註','重訓日／備註','重訓日','重訓','重訓日備註','備忘']};
+const DATE = {key:'date',label:'紀錄日期',aliases:['日期','date','紀錄日']};
+const NUMERIC = [...FIELDS,...SLEEP];
+const ALL = [DATE,...NUMERIC,NOTE];
+const byKey = Object.fromEntries(ALL.map(f=>[f.key,f]));
+const fullLabel = f => f.sleep ? '睡眠-'+f.label : f.label;
+
+/* ========== 2. 工具函式 ========== */
+const $ = id => document.getElementById(id);
+const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const has = v => v!==null && v!==undefined && v!=='';
+const round = (v,d=2) => Math.round((v+Number.EPSILON)*10**d)/10**d;
+const pad = n => String(n).padStart(2,'0');
+const today = () => { const d=new Date(); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; };
+const addDays = (s,n) => { const d=new Date(s+'T00:00:00Z'); d.setUTCDate(d.getUTCDate()+n); return d.toISOString().slice(0,10); };
+const hm = m => has(m) ? `${Math.floor(m/60)}:${pad(m%60)}` : '';
+function validDate(y,m,d){
+  const t=new Date(Date.UTC(y,m-1,d));
+  return y>=1900 && y<=2200 && t.getUTCMonth()===m-1 && t.getUTCDate()===d ? `${y}-${pad(m)}-${pad(d)}` : null;
+}
+// 接受 7:30、07：30、7h30m、7小時30分
+function parseHM(s){
+  s=String(s).trim().replace(/：/g,':');
+  let m=s.match(/^(\d{1,2}):([0-5]?\d)(?::\d\d)?$/) || s.match(/^(\d{1,2})\s*(?:小時|時|h)\s*(?:([0-5]?\d)\s*(?:分鐘|分|m)?)?$/i);
+  if(m){ const v=+m[1]*60+ +(m[2]||0); return v<=1440?v:NaN; }
+  m=s.match(/^(\d{1,4})\s*(?:分鐘|分|m)$/i);
+  return m && +m[1]<=1440 ? +m[1] : NaN;
+}
+function show(el,text,type=''){ el.textContent=text; el.className='msg '+type; }
+const notify = (t,type='ok') => { show($('globalMsg'),t,type); if(t) $('globalMsg').scrollIntoView({block:'nearest'}); };
+function download(blob,name){
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+}
+
+/* ========== 3. 資料儲存（localStorage） ========== */
+const KEY='bodyTracker.v0';
+let records=[], settings={height:null,sex:null,birth:'',theme:null,range:'30',picks:null,hidden:{},v:0}, editing=null;
+// 清理外部資料（localStorage／JSON 備份），只保留合法欄位
+function sanitize(r){
+  if(!r || typeof r.date!=='string') return null;
+  const m=r.date.match(/^(\d{4})-(\d\d)-(\d\d)$/); if(!m || !validDate(+m[1],+m[2],+m[3])) return null;
+  const o={date:r.date};
+  for(const f of NUMERIC){ const v=r[f.key]; if(typeof v==='number' && v>=f.min && v<=f.max) o[f.key]=v; }
+  if(typeof r.note==='string' && r.note) o.note=r.note;
+  if(r.bmiManual) o.bmiManual=true;
+  return o;
+}
+const sortRecords = () => records.sort((a,b)=>a.date.localeCompare(b.date));
+function load(){
+  let raw=null;
+  try{
+    raw=localStorage.getItem(KEY);
+    if(raw){ const d=JSON.parse(raw); records=(d.records||[]).map(sanitize).filter(Boolean); Object.assign(settings,d.settings||{}); sortRecords(); }
+  }catch(e){
+    try{ if(raw) localStorage.setItem(KEY+'.corrupt',raw); }catch(_){}
+    notify('無法讀取先前儲存的資料（瀏覽器禁止儲存或資料毀損）。若有 JSON 備份請使用「還原 JSON」。','err');
+  }
+}
+function save(){
+  try{ localStorage.setItem(KEY,JSON.stringify({records,settings})); return true; }
+  catch(e){ notify('儲存失敗：瀏覽器拒絕寫入。請立即按「備份 JSON」保存資料。','err'); return false; }
+}
+
+/* ========== 4. 表單：新增／編輯／刪除與驗證 ========== */
+function buildForm(){
+  const num = f => `<label>${esc(f.label)}<input name="${f.key}" type="number" inputmode="decimal" step="any" min="${f.min}" max="${f.max}" aria-describedby="ref-${f.key}"><small class="ref" id="ref-${f.key}"></small></label>`;
+  const groups=['基礎數值','皮下脂肪率','骨骼筋率'].map((g,i)=>`<fieldset style="--g:var(--g${i+1})"><legend>${g}</legend><div class="grid">${FIELDS.filter(f=>f.group===g).map(num).join('')}</div>${g==='基礎數值'?'<div class="row" style="margin-top:6px"><span class="hint" id="bmiHint"></span><button type="button" class="small" id="bmiAuto">BMI 改回自動計算</button></div>':''}</fieldset>`).join('');
+  $('form').innerHTML=`<div class="grid" style="margin-bottom:10px"><label>紀錄日期（必填）<input name="date" type="date" required></label></div>${groups}
+  <fieldset style="--g:var(--g4)"><legend>睡眠時間（前一天，格式 時:分）</legend><div class="grid">${SLEEP.map(f=>`<label>${f.label}<input name="${f.key}" type="text" placeholder="例 7:30" autocomplete="off"><small class="ref" id="ref-${f.key}"></small></label>`).join('')}</div></fieldset>
+  <fieldset style="--g:var(--g5)"><legend>備註 (重訓/有氧)</legend><textarea name="note" aria-label="備註 (重訓/有氧)"></textarea></fieldset>
+  <div class="msg" id="formMsg" role="alert"></div>
+  <div class="row"><button class="pri" type="submit" id="btnSave">儲存紀錄</button><button type="button" id="btnReset">清空／取消編輯</button><button type="button" class="danger" id="btnDelete" hidden>刪除此筆</button></div>`;
+}
+const field = n => $('form').elements.namedItem(n);
+let bmiManual=false;
+function autoBMI(){
+  const h=+settings.height, w=parseFloat(field('weight').value);
+  if(!bmiManual) field('bmi').value = h>=80 && h<=250 && w>0 ? round(w/(h/100)**2,1) : '';
+  $('bmiHint').textContent = bmiManual ? 'BMI：手動輸入值' : (h ? 'BMI：依體重與身高自動計算' : '填入身高即可自動計算 BMI，也可直接手動輸入');
+  updateRefs();
+}
+function resetForm(date=today()){
+  editing=null; bmiManual=false; $('form').reset(); field('date').value=date;
+  $('form').querySelectorAll('.bad').forEach(e=>e.classList.remove('bad'));
+  $('formTitle').textContent='新增紀錄'; $('btnDelete').hidden=true; show($('formMsg'),''); autoBMI();
+}
+function editRecord(date){
+  const r=records.find(x=>x.date===date); if(!r) return;
+  resetForm(date); editing=date; bmiManual=!!r.bmiManual;
+  for(const f of NUMERIC) field(f.key).value = f.sleep ? hm(r[f.key]) : (r[f.key]??'');
+  field('note').value=r.note||'';
+  // 舊紀錄未存 BMI 時，才依目前身高補算
+  if(!has(r.bmi)) bmiManual=false;
+  if(has(r.bmi)) $('bmiHint').textContent = bmiManual?'BMI：手動輸入值':'BMI：自動計算（更動體重會重新計算）'; else autoBMI();
+  updateRefs();
+  $('formTitle').textContent='編輯紀錄：'+date; $('btnDelete').hidden=false;
+  $('formTitle').scrollIntoView({behavior:'smooth'});
+}
+function submitForm(ev){
+  ev.preventDefault();
+  const errs=[], r={};
+  const bad=(n,msg)=>{ field(n).classList.add('bad'); errs.push(msg); };
+  $('form').querySelectorAll('.bad').forEach(e=>e.classList.remove('bad'));
+  r.date=field('date').value;
+  if(!r.date || !sanitize({date:r.date})) bad('date','請選擇有效的紀錄日期');
+  else if(r.date>today()) bad('date','紀錄日期不可晚於今天');
+  else if(r.date!==editing && records.some(x=>x.date===r.date)) bad('date',`${r.date} 已有紀錄，日期不可重複（請從下方表格按「編輯」修改）`);
+  for(const f of NUMERIC){
+    const el=field(f.key), s=el.value.trim();
+    if(el.validity.badInput){ bad(f.key,`${fullLabel(f)}：不是有效數字`); continue; }
+    if(!s) continue;
+    const v=f.sleep?parseHM(s):Number(s);
+    if(f.sleep && Number.isNaN(v)) bad(f.key,`${fullLabel(f)}：格式應為 時:分（0:00–24:00）`);
+    else if(!(v>=f.min && v<=f.max)) bad(f.key,`${f.label}：合理範圍為 ${f.min}–${f.max}`);
+    else r[f.key]=v;
+  }
+  const note=field('note').value.trim(); if(note) r.note=note;
+  if(bmiManual && has(r.bmi)) r.bmiManual=true;
+  if(!errs.length && Object.keys(r).length<2) errs.push('除日期外，請至少填寫一個欄位');
+  if(errs.length){ show($('formMsg'),errs.join('\n'),'err'); return; }
+  // 睡眠加總僅提醒、不阻擋（各裝置算法不同）
+  let warn='';
+  const stages=['slDeep','slLight','slRem'];
+  if(has(r.slTotal) && stages.every(k=>has(r[k]))){
+    const sum=stages.reduce((a,k)=>a+r[k],0);
+    if(Math.abs(sum-r.slTotal)>10) warn=`（提醒：深層＋淺層＋REM＝${hm(sum)}，與總睡眠 ${hm(r.slTotal)} 不同）`;
+  }
+  const old=records;
+  records=records.filter(x=>x.date!==editing); records.push(r); sortRecords();
+  if(!save()){ records=old; return; }
+  const verb=editing?'已更新':'已新增';
+  resetForm(); renderAll(); show($('formMsg'),`${verb} ${r.date} 的紀錄${warn}`,warn?'warn':'ok');
+}
+function deleteRecord(date){
+  if(!confirm(`確定刪除 ${date} 的紀錄？此動作無法復原。`)) return;
+  records=records.filter(x=>x.date!==date); save();
+  if(editing===date) resetForm(); renderAll(); notify(`已刪除 ${date} 的紀錄`);
+}
+
+/* ========== 參考範圍 ==========
+   bands = [標準下限, 偏高起點, 高起點]。來源：
+   歐姆龍 HBF-516 說明書（體脂率 20–79 歲、骨骼筋率 18–80 歲，依性別＋年齡分層）
+   歐姆龍台灣 HBF-702T 說明書（內臟脂肪；基礎代謝依性別＋年齡）
+   衛福部國健署成人 BMI 18.5–24；睡眠：Sleep Foundation（成人至少 7 小時）、Cleveland Clinic（各階段占比）
+   沒有標準的欄位或年齡回傳空字串，畫面不顯示任何文字。 */
+// 每列：[起始年齡, 結束年齡, bands]
+const AGE_FAT={male:[[20,39,[8,20,25]],[40,59,[11,22,28]],[60,79,[13,25,30]]],female:[[20,39,[21,33,39]],[40,59,[23,34,40]],[60,79,[24,36,42]]]};
+const AGE_SM={male:[[18,39,[33.3,39.4,44.1]],[40,59,[33.1,39.2,43.9]],[60,80,[32.9,39,43.7]]],female:[[18,39,[24.3,30.4,35.4]],[40,59,[24.1,30.2,35.2]],[60,80,[23.9,30,35]]]};
+const BMR_REF={male:[[18,29,1520],[30,49,1530],[50,69,1400],[70,150,1290]],female:[[18,29,1110],[30,49,1150],[50,69,1100],[70,150,1020]]};
+const SEX={male:'男',female:'女'};
+function ageOn(date){
+  const b=settings.birth; if(!b||!date||date<b) return null;
+  return Number(date.slice(0,4))-Number(b.slice(0,4))-(date.slice(5)<b.slice(5)?1:0);
+}
+// 回傳 {text, level(v)}；level 回傳 [文字, 樣式]
+function reference(key,date){
+  const age=ageOn(date), sex=settings.sex, h=settings.height/100;
+  const info=text=>({text});
+  const banded=(b,who,unit,labels,styles)=>({text:`${who}標準 ${b[0]}–${round(b[1]-0.1,1)}${unit}`,
+    level:v=>{ const i=v<b[0]?0:v<b[1]?1:v<b[2]?2:3; return [labels[i],styles[i]]; },
+    zones:[0,1,2,3].map(i=>[i?b[i-1]:-Infinity,i<3?b[i]:Infinity,styles[i],labels[i]])});
+  if(age!==null&&age<18) return info('');
+  if(key==='bmi') return banded([18.5,24,27],'成人','',['過輕','健康','過重','肥胖'],['warn','ok','warn','bad']);
+  if(key==='visceral') return {text:'標準 0.5–9.5',level:v=>v<10?['標準','ok']:v<15?['偏高','warn']:['過高','bad'],
+    zones:[[-Infinity,10,'ok','標準'],[10,15,'warn','偏高'],[15,Infinity,'bad','過高']]};
+  if(key==='weight') return h?{text:`健康體重 ${(18.5*h*h).toFixed(1)}–${(Math.ceil(24*h*h*10-1)/10).toFixed(1)} kg（依身高）`,level:v=>{ const b=v/(h*h); return b<18.5?['偏輕','warn']:b<24?['標準','ok']:b<27?['偏重','warn']:['過重','bad']; },
+    zones:[[-Infinity,18.5*h*h,'warn','偏輕'],[18.5*h*h,24*h*h,'ok','標準'],[24*h*h,27*h*h,'warn','偏重'],[27*h*h,Infinity,'bad','過重']]}:info('填入身高後顯示健康體重');
+  if(key==='slTotal') return {text:'成人建議至少 7:00',level:v=>v>=420?['達標','ok']:['不足','warn']};
+  const stage={slDeep:25,slLight:50,slRem:25}[key];
+  if(stage) return info(`成人約占總睡眠 ${stage}%`);
+  if(!['fat','smAll','bmr','age'].includes(key)) return info('');
+  if(key==='age') return age===null?info('設定出生日期後比較實際年齡'):{text:`實際年齡 ${age} 歲（低於或等於較理想）`,level:v=>v<=age?['≤實齡','ok']:['>實齡','warn']};
+  if(!sex) return info('請先選擇性別');
+  const pick=t=>t[sex].find(x=>age>=x[0]&&age<=x[1])?.[2];
+  if(key==='bmr'){
+    if(age===null) return info('請先設定出生日期');
+    const v=pick(BMR_REF); return info(v?`${age} 歲${SEX[sex]}性參考值約 ${v} kcal`:'');
+  }
+  if(age===null) return info('請先設定出生日期');
+  const isFat=key==='fat', b=pick(isFat?AGE_FAT:AGE_SM), who=`${age} 歲${SEX[sex]}性`;
+  if(!b) return info('');
+  const ref=banded(b,who,'%',['偏低','標準','偏高',isFat?'過高':'很高'],isFat?['warn','ok','warn','bad']:['warn','ok','ok','ok']);
+  // 骨骼筋率高於標準不視為偏離，圖表合併成同一綠色區
+  if(!isFat) ref.zones=[[-Infinity,b[0],'warn','偏低'],[b[0],Infinity,'ok','標準以上']];
+  return ref;
+}
+const badge=(ref,v)=>{ if(!ref.level||!has(v)||Number.isNaN(v)) return ''; const [t,c]=ref.level(v); return `<span class="badge ${c}">${t}</span>`; };
+// 更新表單每個欄位下方的小字
+function updateRefs(){
+  const date=field('date').value||today();
+  for(const f of NUMERIC){
+    const el=field(f.key), s=el.value.trim(), v=s===''?null:f.sleep?parseHM(s):Number(s), ref=reference(f.key,date);
+    $('ref-'+f.key).innerHTML=badge(ref,v)+esc(ref.text);
+  }
+  const age=ageOn(date);
+  $('ageInfo').textContent=age===null?'設定性別與出生日期後，欄位下方會顯示對應的參考範圍。':`紀錄日 ${date} 的年齡：${age} 歲`;
+  $('sex').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',settings.sex===b.dataset.sex));
+}
+
+/* ========== 5. 資料表格：排序／搜尋／日期篩選 ========== */
+let sortKey='date', sortDir=-1;
+const cell = (r,f) => !has(r[f.key]) ? '' : f.sleep ? hm(r[f.key]) : String(r[f.key]);
+function renderTable(){
+  const q=$('search').value.trim().toLowerCase(), a=$('from').value, b=$('to').value;
+  const cols=ALL;
+  const rows=records.filter(r=>(!a||r.date>=a)&&(!b||r.date<=b)&&(!q||cols.some(f=>String(f.sleep?cell(r,f):r[f.key]??'').toLowerCase().includes(q))));
+  rows.sort((x,y)=>{
+    const p=x[sortKey], s=y[sortKey];
+    if(!has(p)||!has(s)) return has(p)?-1:has(s)?1:0;   // 空值永遠排最後
+    return (typeof p==='number'?p-s:p.localeCompare(s,'zh-Hant'))*sortDir;
+  });
+  const head=cols.map(f=>`<th data-sort="${f.key}" aria-sort="${sortKey===f.key?(sortDir>0?'ascending':'descending'):'none'}">${esc(fullLabel(f))}${sortKey===f.key?(sortDir>0?' ▲':' ▼'):''}</th>`).join('')+'<th>操作</th>';
+  const body=rows.map(r=>'<tr>'+cols.map(f=>f.key==='note'?`<td class="note" title="${esc(r.note)}">${esc(r.note)}</td>`:`<td>${esc(cell(r,f))}</td>`).join('')+`<td><button class="small" data-edit="${r.date}">編輯</button> <button class="small danger" data-del="${r.date}">刪除</button></td></tr>`).join('');
+  $('table').innerHTML=`<thead><tr>${head}</tr></thead><tbody>${body||`<tr><td colspan="${cols.length+1}" style="text-align:left">${records.length?'沒有符合條件的紀錄':'尚無紀錄，請由上方表單新增或匯入檔案'}</td></tr>`}</tbody>`;
+  $('count').textContent=`顯示 ${rows.length}／共 ${records.length} 筆`;
+}
+function renderCards(){
+  $('cards').innerHTML=[['weight',1],['fat',2],['visceral',4],['smAll',3],['age',5]].map(([k,g])=>{
+    const v=records.filter(r=>has(r[k])), l=v.at(-1), p=v.at(-2), f=byKey[k];
+    const d=l&&p?round(l[k]-p[k]):null;
+    return `<div class="card" style="--g:var(--g${g})"><span>最新 ${esc(f.label)}</span><b>${l?l[k]:'—'}</b>${l?badge(reference(k,l.date),l[k]):''}<span>${l?l.date:'尚無資料'}${d===null?'':`｜較前次 ${d>0?'+':''}${d}`}</span></div>`;
+  }).join('');
+}
+
+/* ========== 6. 圖表（Chart.js；離線時用內建 SVG 繪圖） ========== */
+// 圖表顏色取自目前主題的 CSS 變數；匯出 Excel 固定用亮色
+const LIGHT={c:['#2a78d6','#eb6834','#1baf7a'],grid:'#e6ebf2',axis:'#667085',surface:'#fff',alpha:0.14};
+const ZONE={ok:'#16a34a',warn:'#eab308',bad:'#dc2626'};                 // 區間底色
+const DOT={ok:'#15803d',warn:'#ca8a04',bad:'#dc2626'};                  // 資料點
+const ZONE_NAME={ok:'正常',warn:'偏離',bad:'偏離更多'};
+function palette(){ const s=getComputedStyle(document.documentElement), v=n=>s.getPropertyValue(n).trim(); return {c:[v('--c1'),v('--c2'),v('--c3')],grid:v('--grid'),axis:v('--axis'),surface:v('--soft'),alpha:document.documentElement.dataset.theme==='dark'?0.2:0.14}; }
+const CHARTS=[
+  {id:'weight',title:'體重趨勢',keys:['weight'],zoned:true},
+  {id:'fat',title:'體脂肪率趨勢',keys:['fat'],zoned:true},
+  {id:'visceral',title:'內臟脂肪趨勢',keys:['visceral'],zoned:true},
+  {id:'dual',title:'全身皮下脂肪 vs 全身骨骼筋率（左右雙軸）',keys:['sfAll','smAll'],dual:true},
+  {id:'smAll',title:'全身骨骼筋率趨勢',keys:['smAll'],zoned:true},
+  {id:'sf',title:'各部位皮下脂肪比較',keys:['sfTrunk','sfArms','sfLegs']},
+  {id:'sm',title:'各部位骨骼筋率比較',keys:['smTrunk','smArms','smLegs']},
+  {id:'bmr',title:'基礎代謝率趨勢',keys:['bmr']},
+  {id:'age',title:'體年齡趨勢',keys:['age']},
+];
+const RANGES=[['7','近7天'],['30','近30天'],['90','近90天'],['all','全部']];
+let instances=[];
+function renderControls(){
+  if(!Array.isArray(settings.picks)) settings.picks=CHARTS.map(c=>c.id);
+  if(!settings.v){ if(!settings.picks.includes('age')) settings.picks.push('age'); settings.v=1; } // v0.0 升級：加入體年齡圖
+  if(settings.v<2){ if(!settings.picks.includes('smAll')) settings.picks.push('smAll'); settings.v=2; } // v0.4：加入骨骼筋率圖
+  $('ranges').innerHTML=RANGES.map(([v,t])=>`<button data-range="${v}" aria-pressed="${settings.range===v}">${t}</button>`).join('');
+  $('picks').innerHTML='<span class="hint">顯示圖表（可多選）：</span>'+CHARTS.map(c=>`<button class="small" data-pick="${c.id}" aria-pressed="${settings.picks.includes(c.id)}">${c.title.replace('（左右雙軸）','')}</button>`).join('');
+}
+// 依目前時間範圍整理單一圖表的資料
+function chartData(c,pal){
+  const end=today(), start=settings.range==='all'?'':addDays(end,1-Number(settings.range));
+  const rows=records.filter(r=>(!start||(r.date>=start&&r.date<=end))&&c.keys.some(k=>has(r[k])));
+  const series=c.keys.map((k,i)=>({key:k,label:byKey[k].label,color:pal.c[i],axis:c.dual&&i?1:0,values:rows.map(r=>has(r[k])?r[k]:null),hidden:!!settings.hidden[c.id+k]}));
+  // 體年齡圖同時畫出實際年齡（虛線）作比較
+  if(c.id==='age'&&rows.length&&rows.some(r=>ageOn(r.date)!==null)) series.push({key:'real',label:'實際年齡',color:pal.c[1],axis:0,dash:true,values:rows.map(r=>ageOn(r.date)),hidden:!!settings.hidden.agereal});
+  // 依每筆紀錄日期取得參考區間（跨年齡層時門檻跟著改變）
+  if(c.zoned&&series.length){
+    const refs=rows.map(r=>reference(c.keys[0],r.date)), s=series[0];
+    s.zones=refs.map(x=>x.zones||null);
+    s.status=refs.map((x,i)=>x.level&&has(s.values[i])?x.level(s.values[i]):null);
+  }
+  return {labels:rows.map(r=>r.date),series};
+}
+// 合併相鄰且門檻相同的資料點，回傳 [起索引, 迄索引, zones]
+function zoneRuns(zones){
+  const runs=[];
+  zones.forEach((z,i)=>{ if(!z) return; const last=runs.at(-1);
+    if(last&&last[1]===i-1&&JSON.stringify(last[2])===JSON.stringify(z)) last[1]=i; else runs.push([i,i,z]); });
+  return runs;
+}
+// 產生區間矩形（網頁 SVG、Chart.js、Excel 圖片共用）；x(i) 為資料點座標，y(v) 為數值座標
+function zoneRects(zones,x,y,box){
+  const out=[], n=zones.length, clamp=v=>Math.min(box.bottom,Math.max(box.top,v));
+  for(const [a,b,list] of zoneRuns(zones)){
+    const x0=a===0?box.left:(x(a-1)+x(a))/2, x1=b===n-1?box.right:(x(b)+x(b+1))/2;
+    for(const [lo,hi,level,label] of list){
+      const top=hi===Infinity?box.top:clamp(y(hi)), bottom=lo===-Infinity?box.bottom:clamp(y(lo));
+      if(bottom-top>0.5) out.push({x:x0,y:top,w:x1-x0,h:bottom-top,level,label,first:x0===box.left});
+    }
+  }
+  return out;
+}
+const zoneLevels=s=>[...new Set(s.zones.filter(Boolean).flatMap(z=>z.map(a=>a[2])))].sort((a,b)=>Object.keys(ZONE).indexOf(a)-Object.keys(ZONE).indexOf(b));
+function renderCharts(){
+  instances.forEach(c=>c.destroy()); instances=[];
+  const box=$('charts'), pal=palette(); box.innerHTML='';
+  for(const c of CHARTS.filter(c=>settings.picks.includes(c.id))){
+    const el=document.createElement('div'); el.className='chart'; el.innerHTML=`<h3>${c.title}</h3>`; box.appendChild(el);
+    const {labels,series}=chartData(c,pal);
+    if(!labels.length){ el.insertAdjacentHTML('beforeend','<div class="plot"><div class="empty">此時間範圍沒有資料<br>可切換範圍或新增紀錄</div></div>'); continue; }
+    const onToggle=(i,hidden)=>{ settings.hidden[c.id+series[i].key]=hidden; save(); };
+    if(window.Chart) drawChartJs(el,labels,series,c.dual,onToggle,pal);
+    else drawSvg(el,labels,series,c.dual,onToggle,pal);
+    if(c.zoned){
+      const key=series[0].zones.some(Boolean)?zoneLevels(series[0]).map(l=>`<span><i style="background:${ZONE[l]}"></i>${ZONE_NAME[l]}</span>`).join('')
+        :`<span>${c.id==='weight'?'填入身高後顯示參考區間':c.id==='visceral'?'此年齡不適用參考區間':'設定性別與出生日期後顯示參考區間（限適用年齡）'}</span>`;
+      el.insertAdjacentHTML('beforeend',`<div class="zonekey">${key}</div>`);
+    }
+  }
+  if(!box.children.length) box.innerHTML='<div class="hint">請至少選擇一個圖表</div>';
+}
+function drawChartJs(el,labels,series,dual,onToggle,pal){
+  el.insertAdjacentHTML('beforeend','<div class="plot"><canvas></canvas></div>');
+  const axis=extra=>({grid:{color:pal.grid},ticks:{color:pal.axis},...extra});
+  const scales={x:axis({ticks:{maxTicksLimit:7,maxRotation:0,color:pal.axis}}),y:axis({position:'left',grace:'8%',title:{display:!!dual,text:series[0].label,color:pal.axis}})};
+  if(dual) scales.y1=axis({position:'right',grace:'8%',grid:{drawOnChartArea:false},title:{display:true,text:series[1].label,color:pal.axis}});
+  const zoned=series[0].zones;
+  const zonePlugin={id:'zones',beforeDatasetsDraw(ch){
+    if(!zoned||!ch.isDatasetVisible(0)) return;
+    const {ctx,chartArea:box,scales:sc}=ch;
+    ctx.save();
+    for(const r of zoneRects(zoned,i=>sc.x.getPixelForValue(i),v=>sc.y.getPixelForValue(v),box)){
+      ctx.globalAlpha=pal.alpha; ctx.fillStyle=ZONE[r.level]; ctx.fillRect(r.x,r.y,r.w,r.h);
+      if(r.first&&r.h>=14){ ctx.globalAlpha=1; ctx.fillStyle=pal.axis; ctx.font='11px sans-serif'; ctx.fillText(r.label,r.x+5,r.y+12); }
+    }
+    ctx.restore();
+  }};
+  instances.push(new Chart(el.querySelector('canvas'),{type:'line',plugins:[zonePlugin],
+    data:{labels,datasets:series.map(s=>({label:s.label,data:s.values,borderColor:s.color,backgroundColor:s.color,yAxisID:s.axis?'y1':'y',hidden:s.hidden,spanGaps:true,borderDash:s.dash?[6,4]:[],borderWidth:2,pointRadius:s.status?(labels.length>45?2.5:4):labels.length>45?0:3,
+      ...(s.status?{pointBackgroundColor:s.status.map(t=>t?DOT[t[1]]:s.color),pointBorderColor:pal.surface,pointBorderWidth:1}:{}),pointHoverRadius:5,tension:0}))},
+    options:{responsive:true,maintainAspectRatio:false,animation:false,interaction:{mode:'index',intersect:false},scales,
+      plugins:{tooltip:{callbacks:{afterLabel:x=>{ const t=series[x.datasetIndex].status?.[x.dataIndex]; return t?`判定：${t[0]}`:''; }}},
+        legend:{position:'bottom',labels:{color:pal.axis},onClick(e,item,legend){ const ch=legend.chart,i=item.datasetIndex,vis=ch.isDatasetVisible(i); ch.setDatasetVisibility(i,!vis); ch.update(); onToggle(i,vis); }}}}
+  }));
+}
+// 內建 SVG 折線圖內容（網頁離線模式與 Excel 圖片共用）
+function svgParts(labels,series,dual,W,H,pal){
+  const L=46, R=dual?46:14, T=12, B=24, n=labels.length, times=labels.map(d=>Date.parse(d));
+  const t0=times[0], t1=times[n-1];
+  const X=i=>t1===t0?(L+W-R)/2:L+(times[i]-t0)/(t1-t0)*(W-L-R);
+  const scale=a=>{
+    const v=series.filter(s=>!s.hidden&&(!dual||s.axis===a)).flatMap(s=>s.values).filter(has);
+    if(!v.length) return null;
+    let lo=Math.min(...v), hi=Math.max(...v); const p=(hi-lo)*0.1||Math.max(Math.abs(hi)*0.02,1); lo-=p; hi+=p;
+    return {lo,hi,y:x=>T+(hi-x)/(hi-lo)*(H-T-B)};
+  };
+  const sc=[scale(0),dual?scale(1):null];
+  let g='';
+  const z=series[0];
+  if(z.zones&&!z.hidden&&sc[0]) for(const r of zoneRects(z.zones,X,sc[0].y,{left:L,right:W-R,top:T,bottom:H-B})){
+    g+=`<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" fill="${ZONE[r.level]}" fill-opacity="${pal.alpha}"/>`;
+    if(r.first&&r.h>=14) g+=`<text x="${r.x+5}" y="${r.y+12}" fill="${pal.axis}">${r.label}</text>`;
+  }
+  for(let i=0;i<=4;i++){
+    const y=T+i*(H-T-B)/4; g+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="${pal.grid}"/>`;
+    sc.forEach((s,a)=>{ if(!s)return; const v=s.hi-i*(s.hi-s.lo)/4;
+      g+=`<text x="${a?W-R+5:L-5}" y="${y+4}" text-anchor="${a?'start':'end'}" fill="${dual?series[a].color:pal.axis}">${v.toFixed(s.hi-s.lo>20?0:1)}</text>`; });
+  }
+  [...new Set([0,Math.floor((n-1)/2),n-1])].forEach(i=>{ g+=`<text x="${X(i)}" y="${H-6}" text-anchor="${n===1?'middle':i===0?'start':i===n-1?'end':'middle'}" fill="${pal.axis}">${n>1&&labels[0].slice(0,4)===labels[n-1].slice(0,4)?labels[i].slice(5):labels[i]}</text>`; });
+  for(const s of series){
+    const sy=sc[dual?s.axis:0]; if(s.hidden||!sy) continue;
+    const pts=s.values.map((v,i)=>has(v)?[X(i),sy.y(v)]:null).filter(Boolean);
+    g+=`<polyline fill="none" stroke="${s.color}" stroke-width="2"${s.dash?' stroke-dasharray="6 4"':''} points="${pts.map(p=>p.join(',')).join(' ')}"/>`;
+    if(s.status) g+=s.values.map((v,i)=>has(v)?`<circle cx="${X(i)}" cy="${sy.y(v)}" r="${n>45?2.5:4}" fill="${s.status[i]?DOT[s.status[i][1]]:s.color}" stroke="${pal.surface}" stroke-width="1"/>`:'').join('');
+    else if(n<=45||pts.length===1) g+=pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3" fill="${s.color}"/>`).join('');
+  }
+  return {g,X,T,B};
+}
+// 支援滑鼠／觸控提示、圖例切換
+function drawSvg(el,labels,series,dual,onToggle,pal){
+  const plot=document.createElement('div'); plot.className='plot';
+  const legend=document.createElement('div'); legend.className='legend';
+  el.append(plot,legend);
+  const n=labels.length;
+  function paint(){
+    const W=Math.max(plot.clientWidth,260), H=270, {g,X,T,B}=svgParts(labels,series,dual,W,H,pal);
+    plot.innerHTML=`<svg width="${W}" height="${H}" font-size="11" style="display:block;max-width:100%;touch-action:pan-y">${g}<line class="cur" y1="${T}" y2="${H-B}" stroke="#98a2b3" stroke-dasharray="3 3" visibility="hidden"/></svg><div class="tip"></div>`;
+    const svg=plot.firstChild, tip=plot.lastChild, cur=svg.querySelector('.cur');
+    const move=e=>{
+      const px=e.clientX-svg.getBoundingClientRect().left;
+      let i=0; for(let j=1;j<n;j++) if(Math.abs(X(j)-px)<Math.abs(X(i)-px)) i=j;
+      cur.setAttribute('x1',X(i)); cur.setAttribute('x2',X(i)); cur.setAttribute('visibility','visible');
+      tip.textContent=labels[i]+series.filter(s=>!s.hidden).map(s=>`\n${s.label}：${has(s.values[i])?s.values[i]:'—'}${s.status?.[i]?`（${s.status[i][0]}）`:''}`).join('');
+      tip.style.display='block';
+      tip.style.left=Math.max(0,X(i)+tip.offsetWidth+12>W?X(i)-tip.offsetWidth-10:X(i)+10)+'px'; tip.style.top='14px';
+    };
+    svg.addEventListener('pointermove',move); svg.addEventListener('pointerdown',move);
+    svg.addEventListener('pointerleave',e=>{ if(e.pointerType==='mouse'){ tip.style.display='none'; cur.setAttribute('visibility','hidden'); } });
+    legend.innerHTML=series.map((s,i)=>`<button type="button" data-i="${i}" class="${s.hidden?'off':''}" aria-pressed="${!s.hidden}"><i style="background:${s.color}"></i>${esc(s.label)}</button>`).join('');
+  }
+  legend.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b)return; const i=+b.dataset.i; series[i].hidden=!series[i].hidden; onToggle(i,series[i].hidden); paint(); });
+  paint();
+}
+
+/* ========== 圖表轉 PNG（嵌入 Excel） ========== */
+const IMG_W=640, IMG_H=340;
+async function chartPng(c){
+  const {labels,series}=chartData(c,LIGHT), vis=series.filter(s=>!s.hidden);
+  if(!labels.length||!vis.length) return null;
+  const {g}=svgParts(labels,series,c.dual,IMG_W-24,260,LIGHT);
+  let x=20; const legend=vis.map(s=>{ const out=`<line x1="${x}" x2="${x+18}" y1="320" y2="320" stroke="${s.color}" stroke-width="3"${s.dash?' stroke-dasharray="5 3"':''}/><text x="${x+24}" y="324" fill="#344054">${esc(s.label)}</text>`; x+=44+[...s.label].reduce((a,ch)=>a+(ch.charCodeAt(0)>255?12:7),0); return out; }).join('');
+  const zoneKey=c.zoned&&series[0].zones.some(Boolean)?zoneLevels(series[0]).map(l=>{ const out=`<rect x="${x}" y="314" width="12" height="12" rx="3" fill="${ZONE[l]}"/><text x="${x+17}" y="324" fill="#344054">${ZONE_NAME[l]}</text>`; x+=30+ZONE_NAME[l].length*12; return out; }).join(''):'';
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${IMG_W*2}" height="${IMG_H*2}" viewBox="0 0 ${IMG_W} ${IMG_H}" font-family="Microsoft JhengHei, 微軟正黑體, sans-serif" font-size="11"><rect x="0.5" y="0.5" width="${IMG_W-1}" height="${IMG_H-1}" rx="8" fill="#fff" stroke="#c9d3e0"/><text x="16" y="26" font-size="15" font-weight="bold" fill="#1f4e78">${esc(c.title)}</text><g transform="translate(12 42)">${g}</g>${legend}${zoneKey}</svg>`;
+  const img=new Image();
+  await new Promise((ok,no)=>{ img.onload=ok; img.onerror=()=>no(new Error('圖表轉圖片失敗')); img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg); });
+  const cv=document.createElement('canvas'); cv.width=IMG_W*2; cv.height=IMG_H*2; cv.getContext('2d').drawImage(img,0,0);
+  const bin=atob(cv.toDataURL('image/png').split(',')[1]);
+  return Uint8Array.from(bin,ch=>ch.charCodeAt(0));
+}
+// 兩欄排列；列高固定 20px
+async function chartSheet(){
+  const picked=CHARTS.filter(c=>!settings.picks.length||settings.picks.includes(c.id)), images=[];
+  for(const c of picked){ const png=await chartPng(c); if(png) images.push(png); }
+  const range=RANGES.find(r=>r[0]===settings.range)[1];
+  return {name:'趨勢圖表',title:true,widths:Array(18).fill(10),rows:[[`趨勢圖表（時間範圍：${range}，匯出日 ${today()}）`],...(images.length?[]:[['此範圍沒有可繪製的資料，請在網頁切換時間範圍後重新匯出']])],
+    images:images.map((png,i)=>({png,col:(i%2)*9,row:2+Math.floor(i/2)*18}))};
+}
+
+/* ========== 7. 統計與 Excel 工作表內容 ========== */
+const avg = a => a.length ? round(a.reduce((x,y)=>x+y,0)/a.length) : null;
+const pointsOf = (list,k) => list.filter(r=>has(r[k])).map(r=>({d:r.date,v:r[k]}));
+function statsTable(keys){
+  const rows=[['項目','筆數','平均','最高','最高日期','最低','最低日期','全距(高-低)','首次值','最新值','變化幅度(最新-首次)','變化率(%)']];
+  for(const k of keys){
+    const p=pointsOf(records,k);
+    if(!p.length){ rows.push([byKey[k].label,0]); continue; }
+    const hi=p.reduce((a,b)=>b.v>a.v?b:a), lo=p.reduce((a,b)=>b.v<a.v?b:a), a=p[0].v, z=p.at(-1).v;
+    rows.push([byKey[k].label,p.length,avg(p.map(x=>x.v)),hi.v,hi.d,lo.v,lo.d,round(hi.v-lo.v),a,z,round(z-a),a?round((z-a)/a*100):null]);
+  }
+  return rows;
+}
+// 部位分析：上半部統計摘要，下半部逐日趨勢（含近 7 日曆天移動平均與較前次變化）
+function partSheet(keys){
+  const head=['紀錄日期'];
+  keys.forEach(k=>head.push(byKey[k].label,'7日平均','較前次'));
+  const prev={};
+  const trend=records.filter(r=>keys.some(k=>has(r[k]))).map(r=>{
+    const row=[r.date];
+    keys.forEach(k=>{
+      if(!has(r[k])){ row.push(null,null,null); return; }
+      const win=records.filter(x=>x.date<=r.date&&x.date>=addDays(r.date,-6)&&has(x[k])).map(x=>x[k]);
+      row.push(r[k],avg(win),has(prev[k])?round(r[k]-prev[k]):null); prev[k]=r[k];
+    });
+    return row;
+  });
+  const st=statsTable(keys);
+  return {rows:[...st,[],['逐日趨勢'],head,...trend],heads:[0,st.length+2],titles:[st.length+1],widths:[22,...Array(12).fill(15)]};
+}
+function monthlySheet(){
+  const rows=[['月份','項目','筆數','平均','月內首次值','月內最後值','月內變化','較前一有資料月份的平均變化']];
+  const months=[...new Set(records.map(r=>r.date.slice(0,7)))], prev={};
+  const merges=[], bands=[0];
+  months.forEach((m,mi)=>{
+    const start=rows.length;
+    const list=records.filter(r=>r.date.startsWith(m));
+    for(const f of NUMERIC){
+      const p=pointsOf(list,f.key); if(!p.length) continue;
+      const mean=avg(p.map(x=>x.v)), a=p[0].v, z=p.at(-1).v;
+      const fmt=v=>f.sleep?hm(Math.round(v)):v;
+      const diff=(x,y)=>f.sleep?Math.round(x-y):round(x-y);
+      rows.push([rows.length===start?m:null,f.sleep?fullLabel(f)+'（變化:分鐘）':f.label,p.length,fmt(mean),fmt(a),fmt(z),diff(z,a),has(prev[f.key])?diff(mean,prev[f.key]):null]);
+      prev[f.key]=mean;
+    }
+    // 同一月份的儲存格合併，並以月份為單位交替底色
+    if(rows.length-start>1) merges.push(`A${start+1}:A${rows.length}`);
+    for(let r=start;r<rows.length;r++) bands[r]=mi%2;
+  });
+  return {rows,merges,bands,widths:[12,30,8,12,13,13,11,30]};
+}
+function buildSheets(){
+  const raw={name:'原始資料',rows:[ALL.map(fullLabel).concat('BMI來源'),
+    ...records.map(r=>ALL.map(f=>f.sleep?(has(r[f.key])?hm(r[f.key]):null):(r[f.key]??null)).concat(has(r.bmi)?(r.bmiManual?'手動':'自動／匯入'):null))],
+    widths:[...ALL.map(f=>f.key==='note'?40:f.key==='date'?13:17),13]};
+  const basic={name:'基礎數值彙整',rows:statsTable(FIELDS.filter(f=>f.group==='基礎數值').map(f=>f.key)),widths:[20,8,10,10,13,10,13,13,10,10,20,12]};
+  const sheets=[raw,basic,
+    {name:'皮下脂肪分析',...partSheet(['sfAll','sfTrunk','sfArms','sfLegs'])},
+    {name:'骨骼筋率分析',...partSheet(['smAll','smTrunk','smArms','smLegs'])}];
+  const sl=records.filter(r=>SLEEP.some(f=>has(r[f.key])));
+  if(sl.length){
+    const line=(label,fn)=>[label,...SLEEP.map(f=>{ const v=sl.map(r=>r[f.key]).filter(has); return v.length?hm(Math.round(fn(v))):null; })];
+    sheets.push({name:'睡眠紀錄',rows:[['紀錄日期（前一天睡眠）',...SLEEP.map(f=>f.label),'深層占比(%)','REM占比(%)'],
+      ...sl.map(r=>[r.date,...SLEEP.map(f=>has(r[f.key])?hm(r[f.key]):null),...['slDeep','slRem'].map(k=>has(r[k])&&r.slTotal>0?round(r[k]/r.slTotal*100,1):null)]),
+      line('平均',v=>v.reduce((a,b)=>a+b,0)/v.length),line('最長',v=>Math.max(...v)),line('最短',v=>Math.min(...v))],widths:[24,10,10,10,10,10,13,13]});
+  }
+  sheets.push({name:'月度摘要',...monthlySheet()});
+  return sheets;
+}
+
+/* ========== 8. 內建 XLSX 讀寫（SheetJS 無法載入時使用） ========== */
+const CRC=Array.from({length:256},(_,n)=>{ for(let k=0;k<8;k++) n=n&1?0xEDB88320^(n>>>1):n>>>1; return n>>>0; });
+const crc32=b=>{ let c=0xFFFFFFFF; for(const x of b) c=CRC[(c^x)&255]^(c>>>8); return (c^0xFFFFFFFF)>>>0; };
+function zip(files){ // 不壓縮（store）的 ZIP
+  const enc=new TextEncoder(), parts=[], central=[]; let off=0;
+  const le=(...a)=>{ const out=[]; for(const [v,n] of a) for(let i=0;i<n;i++) out.push((v>>>(8*i))&255); return new Uint8Array(out); };
+  for(const [name,text] of files){
+    const nm=enc.encode(name), d=typeof text==='string'?enc.encode(text):text, crc=crc32(d);
+    const common=[[20,2],[0x0800,2],[0,2],[0,2],[0x21,2],[crc,4],[d.length,4],[d.length,4],[nm.length,2],[0,2]];
+    parts.push(le([0x04034b50,4],...common),nm,d);
+    central.push(le([0x02014b50,4],[20,2],...common,[0,2],[0,2],[0,2],[0,4],[off,4]),nm);
+    off+=30+nm.length+d.length;
+  }
+  const size=central.reduce((a,b)=>a+b.length,0);
+  return new Blob([...parts,...central,le([0x06054b50,4],[0,4],[files.length,2],[files.length,2],[size,4],[off,4],[0,2])],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+const xml=s=>esc(String(s).replace(/[^\t\n\r -퟿-�\u{10000}-\u{10FFFF}]/gu,''));
+const colName=i=>(i>=26?colName(Math.floor(i/26)-1):'')+String.fromCharCode(65+i%26);
+/* 樣式：全部使用微軟正黑體；表格有格線、分類色標題列、隔行底色
+   cellXfs 索引：0 預設、1 內容、2 內容(底色)、3 長文字、4 長文字(底色)、5 區段標題、6–10 標題列(藍橘綠紫青) */
+function stylesXml(H,NS){
+  const font=(sz,color,b)=>`<font>${b?'<b/>':''}<sz val="${sz}"/><color rgb="FF${color}"/><name val="微軟正黑體"/><family val="2"/><charset val="136"/></font>`;
+  const fill=c=>`<fill><patternFill patternType="solid"><fgColor rgb="FF${c}"/><bgColor indexed="64"/></patternFill></fill>`;
+  const side=n=>`<${n} style="thin"><color rgb="FFB4C0D0"/></${n}>`;
+  const xf=(fontId,fillId,border,h='center')=>`<xf numFmtId="0" fontId="${fontId}" fillId="${fillId}" borderId="${border}" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="${h}" vertical="center" wrapText="${border?1:0}"/></xf>`;
+  const xfs=[xf(0,0,0,'general'),xf(0,0,1),xf(0,2,1),xf(0,0,1,'left'),xf(0,2,1,'left'),xf(2,0,0,'left'),...[3,4,5,6,7].map(f=>xf(1,f,1))];
+  const fills=['EEF4FB','1F4E78','C55A11','3E7C34','6B3FA0','1F7A8C'];
+  return `${H}<styleSheet xmlns="${NS}"><fonts count="3">${font(11,'1F2937')}${font(11,'FFFFFF',true)}${font(14,'1F4E78',true)}</fonts><fills count="${fills.length+2}"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>${fills.map(fill).join('')}</fills><borders count="2"><border/><border>${['left','right','top','bottom'].map(side).join('')}<diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="${xfs.length}">${xfs.join('')}</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+}
+// 依標題文字決定顏色：皮下=橘、骨骼=綠、睡眠=紫、日期/月份=青、其他=藍
+const headStyle=t=>/皮下/.test(t)?7:/骨骼/.test(t)?8:/睡眠|深層|淺層|REM|清醒/.test(t)?9:/^(紀錄日期|月份)/.test(t)?10:6;
+function nativeXlsx(sheets){
+  const NS='http://schemas.openxmlformats.org/spreadsheetml/2006/main', R='http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+  const PR='http://schemas.openxmlformats.org/package/2006/relationships';
+  const H='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>', T='application/vnd.openxmlformats-officedocument.';
+  const rels=list=>`${H}<Relationships xmlns="${PR}">${list.map(([type,target],i)=>`<Relationship Id="rId${i+1}" Type="${R}/${type}" Target="${target}"/>`).join('')}</Relationships>`;
+  const files=[], overrides=[]; let drawings=0, media=0;
+  sheets.forEach((s,i)=>{
+    const heads=s.title?[]:(s.heads||[0]), titles=s.title?[0]:(s.titles||[]);
+    let width=0, head=0, band=0, color=6;
+    const data=s.rows.map((row,r)=>{
+      const isHead=heads.includes(r), isTitle=titles.includes(r);
+      if(isHead){ width=row.length; head=r; }
+      if(!row.length||isTitle) width=0;
+      const n=Math.max(row.length,width); band=s.bands?s.bands[r]??0:(r-head)%2===0?1:0;
+      let cells='';
+      for(let c=0;c<n;c++){
+        const v=row[c];
+        const style=isTitle?5:isHead?(color=/^(7日平均|較前次)$/.test(v)?color:headStyle(String(v))):!width?0:(String(v??'').length>18?3:1)+(band?1:0);
+        const a=`r="${colName(c)}${r+1}" s="${style}"`;
+        cells+=!has(v)?`<c ${a}/>`:typeof v==='number'?`<c ${a}><v>${v}</v></c>`:`<c ${a} t="inlineStr"><is><t xml:space="preserve">${xml(v)}</t></is></c>`;
+      }
+      // 標題列加高；內容列交由試算表自動調整（長備註換行）
+      const ht=isHead?' ht="36" customHeight="1"':isTitle?' ht="24" customHeight="1"':'';
+      return `<row r="${r+1}"${ht}>${cells}</row>`;
+    }).join('');
+    const frozen=s.name==='原始資料';
+    const view=`<sheetViews><sheetView workbookViewId="0"${s.title?' showGridLines="0"':''}>${frozen?'<pane xSplit="1" ySplit="1" topLeftCell="B2" activePane="bottomRight" state="frozen"/>':''}</sheetView></sheetViews>`;
+    const filter=s.name==='原始資料'?`<autoFilter ref="A1:${colName(s.rows[0].length-1)}${s.rows.length}"/>`:'';
+    let drawing='';
+    if(s.images?.length){
+      const d=++drawings, E=9525;
+      const anchors=s.images.map((im,k)=>{
+        files.push([`xl/media/image${++media}.png`,im.png]); im.id=media;
+        return `<xdr:oneCellAnchor><xdr:from><xdr:col>${im.col}</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>${im.row}</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from><xdr:ext cx="${IMG_W*E}" cy="${IMG_H*E}"/><xdr:pic><xdr:nvPicPr><xdr:cNvPr id="${k+1}" name="圖表 ${k+1}"/><xdr:cNvPicPr><a:picLocks noChangeAspect="1"/></xdr:cNvPicPr></xdr:nvPicPr><xdr:blipFill><a:blip r:embed="rId${k+1}"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill><xdr:spPr><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/></xdr:oneCellAnchor>`;
+      }).join('');
+      files.push([`xl/drawings/drawing${d}.xml`,`${H}<xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="${R}">${anchors}</xdr:wsDr>`],
+        [`xl/drawings/_rels/drawing${d}.xml.rels`,rels(s.images.map(im=>['image',`../media/image${im.id}.png`]))],
+        [`xl/worksheets/_rels/sheet${i+1}.xml.rels`,rels([['drawing',`../drawings/drawing${d}.xml`]])]);
+      overrides.push(`<Override PartName="/xl/drawings/drawing${d}.xml" ContentType="${T}drawing+xml"/>`);
+      drawing='<drawing r:id="rId1"/>';
+    }
+    // 圖表工作表每頁放兩列圖（4 張），避免列印時切圖
+    const pages=s.images?Math.ceil(s.images.length/4)-1:0;
+    const breaks=pages>0?`<rowBreaks count="${pages}" manualBreakCount="${pages}">${Array.from({length:pages},(_,k)=>`<brk id="${(k+1)*36+1}" max="16383" man="1"/>`).join('')}</rowBreaks>`:'';
+    const tab=['1F4E78','1F7A8C','2563C9','C55A11','3E7C34','6B3FA0','1F4E78','64748B'][i%8];
+    files.push([`xl/worksheets/sheet${i+1}.xml`,`${H}<worksheet xmlns="${NS}" xmlns:r="${R}"><sheetPr><tabColor rgb="FF${tab}"/><pageSetUpPr fitToPage="1"/></sheetPr>${view}<sheetFormatPr defaultRowHeight="${s.title?15:18}"${s.title?' customHeight="1"':''}/><cols>${s.widths.map((w,c)=>`<col min="${c+1}" max="${c+1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${data}</sheetData>${filter}${s.merges?.length?`<mergeCells count="${s.merges.length}">${s.merges.map(m=>`<mergeCell ref="${m}"/>`).join('')}</mergeCells>`:''}<pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/>${breaks}${drawing}</worksheet>`]);
+    overrides.push(`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="${T}spreadsheetml.worksheet+xml"/>`);
+  });
+  files.unshift(
+    ['[Content_Types].xml',`${H}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/xl/workbook.xml" ContentType="${T}spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="${T}spreadsheetml.styles+xml"/>${overrides.join('')}</Types>`],
+    ['_rels/.rels',rels([['officeDocument','xl/workbook.xml']])],
+    ['xl/workbook.xml',`${H}<workbook xmlns="${NS}" xmlns:r="${R}"><sheets>${sheets.map((s,i)=>`<sheet name="${xml(s.name)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets></workbook>`],
+    ['xl/_rels/workbook.xml.rels',rels([...sheets.map((_,i)=>['worksheet',`worksheets/sheet${i+1}.xml`]),['styles','styles.xml']])],
+    ['xl/styles.xml',stylesXml(H,NS)]);
+  return zip(files);
+}
+async function readXlsxNative(buf){
+  if(typeof DecompressionStream==='undefined') throw new Error('此瀏覽器版本無法離線讀取 Excel，請改匯入 CSV 或更新瀏覽器');
+  const u=new Uint8Array(buf), dv=new DataView(buf); let e=u.length-22;
+  while(e>=0 && dv.getUint32(e,true)!==0x06054b50) e--;
+  if(e<0) throw new Error('不是有效的 .xlsx 檔案（離線時不支援舊版 .xls）');
+  const dir={}; let p=dv.getUint32(e+16,true);
+  for(let i=0;i<dv.getUint16(e+10,true);i++){
+    const n=dv.getUint16(p+28,true), name=new TextDecoder().decode(u.subarray(p+46,p+46+n));
+    dir[name]={method:dv.getUint16(p+10,true),size:dv.getUint32(p+20,true),off:dv.getUint32(p+42,true)};
+    p+=46+n+dv.getUint16(p+30,true)+dv.getUint16(p+32,true);
+  }
+  const doc=async name=>{
+    const f=dir[name]; if(!f) return null;
+    const s=f.off+30+dv.getUint16(f.off+26,true)+dv.getUint16(f.off+28,true);
+    let d=u.subarray(s,s+f.size);
+    if(f.method===8) d=new Uint8Array(await new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+    return new DOMParser().parseFromString(new TextDecoder().decode(d),'application/xml');
+  };
+  const tags=(n,t)=>[...n.getElementsByTagNameNS('*',t)];
+  const wb=await doc('xl/workbook.xml'), rels=await doc('xl/_rels/workbook.xml.rels');
+  if(!wb||!rels) throw new Error('Excel 檔案結構不完整');
+  const list=tags(wb,'sheet'), sh=list.find(s=>s.getAttribute('name')==='原始資料')||list[0];
+  const rid=[...sh.attributes].find(a=>a.localName==='id').value;
+  const target=tags(rels,'Relationship').find(r=>r.getAttribute('Id')===rid).getAttribute('Target');
+  const sheet=await doc(target.startsWith('/')?target.slice(1):'xl/'+target);
+  const ss=await doc('xl/sharedStrings.xml');
+  const text=n=>tags(n,'t').filter(t=>t.parentNode.localName!=='rPh').map(t=>t.textContent).join('');
+  const shared=ss?tags(ss,'si').map(text):[];
+  const rows=[];
+  for(const row of tags(sheet,'row')){
+    const out=[];
+    for(const c of tags(row,'c')){
+      const ref=c.getAttribute('r'); let col=out.length;
+      if(ref){ col=0; for(const ch of ref.match(/^[A-Z]+/)[0]) col=col*26+ch.charCodeAt(0)-64; col--; }
+      const t=c.getAttribute('t'), v=tags(c,'v')[0]?.textContent;
+      out[col]= t==='inlineStr'?text(c) : v===undefined||t==='e'?'' : t==='s'?shared[+v] : t==='str'||t==='d'?v : Number(v);
+    }
+    rows.push(Array.from(out,x=>x??''));
+  }
+  return rows;
+}
+// 社群版 SheetJS 無法寫入樣式與圖片，因此匯出一律使用內建引擎
+async function exportExcel(){
+  if(!records.length){ notify('尚無資料可匯出','err'); return; }
+  const btn=$('btnExport'); btn.disabled=true;
+  try{
+    const name=`體組成報表_${today()}.xlsx`, sheets=buildSheets();
+    sheets.splice(1,0,await chartSheet());
+    download(nativeXlsx(sheets),name);
+    notify(`已匯出 ${name}（${sheets.length} 個工作表，${records.length} 筆紀錄，${sheets[1].images.length} 張圖表）`);
+  }catch(e){ notify('匯出失敗：'+e.message,'err'); }
+  finally{ btn.disabled=false; }
+}
+
+/* ========== 9. 匯入 CSV／Excel ========== */
+function parseCSV(t){
+  t=t.replace(/^﻿/,'');
+  const first=t.split(/\r?\n/)[0], sep=first.includes('\t')?'\t':first.includes(',')?',':';';
+  const rows=[]; let row=[], v='', q=false;
+  for(let i=0;i<t.length;i++){
+    const c=t[i];
+    if(q){ if(c==='"'){ if(t[i+1]==='"'){v+='"';i++;} else q=false; } else v+=c; }
+    else if(c==='"'&&v==='') q=true;
+    else if(c===sep){ row.push(v); v=''; }
+    else if(c==='\n'||c==='\r'){ if(c==='\r'&&t[i+1]==='\n') i++; row.push(v); rows.push(row); row=[]; v=''; }
+    else v+=c;
+  }
+  if(v!==''||row.length){ row.push(v); rows.push(row); }
+  return rows;
+}
+// 欄名比對：忽略空白、括號單位、連字號與百分比符號
+const norm=s=>String(s).replace(/[（(][^（()）]*[)）]/g,'').replace(/[\s\-－_／\/%％:：]/g,'').toLowerCase();
+const LOOKUP={}; ALL.forEach(f=>[f.label,fullLabel(f),...f.aliases].forEach(a=>LOOKUP[norm(a)]=f.key));
+let pending=null;
+async function openImport(file){
+  try{
+    const buf=await file.arrayBuffer(); let rows;
+    if(/\.(csv|txt)$/i.test(file.name)){
+      let text; try{ text=new TextDecoder('utf-8',{fatal:true}).decode(buf); }catch(_){ text=new TextDecoder('big5').decode(buf); }
+      const b=new Uint8Array(buf); if((b[0]===255&&b[1]===254)) text=new TextDecoder('utf-16le').decode(buf);
+      rows=parseCSV(text);
+    } else if(window.XLSX){
+      const wb=XLSX.read(buf,{type:'array'}), n=wb.SheetNames.includes('原始資料')?'原始資料':wb.SheetNames[0];
+      rows=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:''});
+    } else rows=await readXlsxNative(buf);
+    rows=rows.filter(r=>r.some(v=>String(v).trim()!==''));
+    if(rows.length<2) throw new Error('檔案沒有資料列');
+    // 在前 10 列中找出最像標題列者
+    let hi=0,best=-1; rows.slice(0,10).forEach((r,i)=>{ const n=r.filter(v=>LOOKUP[norm(v)]).length; if(n>best){best=n;hi=i;} });
+    const head=Array.from(rows[hi],v=>String(v??'').trim()); pending={rows:rows.slice(hi+1),head};
+    const used=new Set();
+    $('mapGrid').innerHTML=head.map((h,i)=>{
+      let k=LOOKUP[norm(h)]; if(used.has(k)) k=undefined; if(k) used.add(k);
+      return `<span>${esc(h||`（第 ${i+1} 欄）`)}</span><select data-col="${i}"><option value="">— 不匯入 —</option>${ALL.map(f=>`<option value="${f.key}"${f.key===k?' selected':''}>${esc(fullLabel(f))}</option>`).join('')}</select>`;
+    }).join('');
+    show($('mapMsg'),''); $('overwrite').checked=false; $('mapDlg').showModal();
+  }catch(e){ notify('匯入失敗：'+e.message,'err'); }
+}
+function importDate(v){
+  if(typeof v==='number'){ if(v<1||v>110000) return null; return new Date(Date.UTC(1899,11,30)+Math.floor(v)*864e5).toISOString().slice(0,10); }
+  if(v instanceof Date) return validDate(v.getFullYear(),v.getMonth()+1,v.getDate());
+  const s=String(v).trim(); let m=s.match(/^(\d{4})(\d\d)(\d\d)$/)||s.match(/^(\d{2,4})\s*[-\/.年]\s*(\d{1,2})\s*[-\/.月]\s*(\d{1,2})(?!\d)/);
+  if(!m) return null; let y=+m[1]; if(y<200) y+=1911; // 支援民國年
+  return validDate(y,+m[2],+m[3]);
+}
+function importValue(f,v){
+  if(typeof v==='string') v=v.trim();
+  if(v===''||v===undefined||v===null||v==='-'||v==='—') return undefined;
+  let n;
+  if(f.sleep){
+    // Excel 時間格式為「天的小數」；其他純數字：24 以下視為小時，以上視為分鐘
+    if(typeof v==='number') n=Math.round(v<1?v*1440:v<=24?v*60:v);
+    else n=/^\d+(\.\d+)?$/.test(v)?Math.round(+v<=24?+v*60:+v):parseHM(v);
+  } else {
+    n=typeof v==='number'?v:Number(v.replace(/,/g,'').replace(/\s*(%|％|kg|kcal|歲)$/i,''));
+    if(typeof v==='number' && /\(%\)/.test(f.label) && n>0 && n<1) n*=100; // Excel 百分比格式
+    n=round(n);
+  }
+  return n>=f.min&&n<=f.max?n:null; // null 表示無法辨識或超出範圍
+}
+function runImport(){
+  const map=[...$('mapGrid').querySelectorAll('select')].filter(s=>s.value).map(s=>[+s.dataset.col,s.value]);
+  const keys=map.map(m=>m[1]);
+  if(!keys.includes('date')) return show($('mapMsg'),'請指定哪一欄是「紀錄日期」','err');
+  if(new Set(keys).size!==keys.length) return show($('mapMsg'),'同一個系統欄位不可重複對應','err');
+  const over=$('overwrite').checked, all=new Map(records.map(r=>[r.date,{...r}])), seen=new Set(), issues=[];
+  let added=0,updated=0,skipped=0;
+  const srcCol=pending.head.indexOf('BMI來源');
+  pending.rows.forEach((row,i)=>{
+    const dateCol=map.find(m=>m[1]==='date')[0], date=importDate(row[dateCol]??'');
+    if(!date||date>today()){ skipped++; issues.push(`資料第 ${i+1} 列：日期無效或晚於今天`); return; }
+    if(seen.has(date)){ skipped++; issues.push(`${date}：檔案內日期重複，只取第一筆`); return; }
+    seen.add(date);
+    if(all.has(date)&&!over){ skipped++; return; }
+    const o={date};
+    for(const [c,k] of map){
+      if(k==='date') continue;
+      if(k==='note'){ const s=String(row[c]??'').trim(); if(s) o.note=s; continue; }
+      const v=importValue(byKey[k],row[c]);
+      if(v===null) issues.push(`${date} ${fullLabel(byKey[k])}：「${row[c]}」無法辨識或超出範圍，已略過`);
+      else if(v!==undefined) o[k]=v;
+    }
+    if(Object.keys(o).length<2){ skipped++; return; }
+    if(has(o.bmi)){ if(srcCol<0||row[srcCol]==='手動') o.bmiManual=true; }
+    else if(has(o.weight)&&settings.height&&!all.get(date)?.bmiManual) o.bmi=round(o.weight/(settings.height/100)**2,1);
+    const old=all.get(date); old?updated++:added++;
+    const merged={...old,...o}; if(has(o.bmi)&&!o.bmiManual) delete merged.bmiManual;
+    all.set(date,merged);
+  });
+  records=[...all.values()]; sortRecords(); save(); $('mapDlg').close(); resetForm(); renderAll();
+  notify(`匯入完成：新增 ${added} 筆、更新 ${updated} 筆、略過 ${skipped} 筆`+(issues.length?`\n${issues.slice(0,8).join('\n')}${issues.length>8?`\n…另有 ${issues.length-8} 項`:''}`:''),issues.length?'warn':'ok');
+}
+/* ========== 10. JSON 備份／還原 ========== */
+function backup(){
+  download(new Blob([JSON.stringify({app:'bodyTracker',version:'0.5',height:settings.height,sex:settings.sex,birth:settings.birth,records},null,1)],{type:'application/json'}),`體組成備份_${today()}.json`);
+}
+async function restore(file){
+  try{
+    const d=JSON.parse(await file.text());
+    if(d.app!=='bodyTracker'||!Array.isArray(d.records)) throw new Error('不是本工具的備份檔');
+    const list=[...new Map(d.records.map(sanitize).filter(Boolean).map(r=>[r.date,r])).values()];
+    if(!confirm(`將以備份中的 ${list.length} 筆紀錄取代目前的 ${records.length} 筆，確定嗎？`)) return;
+    records=list; sortRecords(); if(d.height>=80&&d.height<=250) settings.height=d.height;
+    if(SEX[d.sex]) settings.sex=d.sex;
+    if(typeof d.birth==='string'&&sanitize({date:d.birth})) settings.birth=d.birth;
+    save(); fillProfile(); resetForm(); renderAll(); notify(`已還原 ${list.length} 筆紀錄`);
+  }catch(e){ notify('還原失敗：'+e.message,'err'); }
+}
+
+/* ========== 11. 事件與啟動 ========== */
+function renderAll(){ renderCards(); renderTable(); renderCharts(); }
+function applyTheme(){
+  const t=settings.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+  document.documentElement.dataset.theme=t;
+  $('btnTheme').textContent=t==='dark'?'☀️ 亮色':'🌙 暗色';
+}
+function fillProfile(){
+  $('height').value=settings.height??''; $('birth').value=settings.birth||''; 
+}
+function profileChanged(){ save(); updateRefs(); renderAll(); }
+function init(){
+  buildForm(); load(); fillProfile(); applyTheme(); $('birth').max=today();
+  $('form').addEventListener('submit',submitForm);
+  $('form').addEventListener('input',e=>{
+    e.target.classList.remove('bad');
+    if(e.target.name==='bmi'){ bmiManual=e.target.value!==''; autoBMI(); }
+    if(e.target.name==='weight') autoBMI(); else updateRefs();
+  });
+  $('sex').onclick=e=>{ const v=e.target.dataset.sex; if(v){ settings.sex=v; profileChanged(); } };
+  $('birth').onchange=e=>{
+    const v=e.target.value;
+    if(v&&(!sanitize({date:v})||v>today())){ e.target.value=settings.birth; return notify('請輸入有效的出生日期','err'); }
+    settings.birth=v; profileChanged();
+  };
+  $('btnTheme').onclick=()=>{ settings.theme=document.documentElement.dataset.theme==='dark'?'light':'dark'; save(); applyTheme(); renderCharts(); };
+  $('bmiAuto').onclick=()=>{ bmiManual=false; autoBMI(); };
+  $('btnReset').onclick=()=>resetForm();
+  $('btnDelete').onclick=()=>deleteRecord(editing);
+  $('height').onchange=e=>{
+    const v=e.target.value===''?null:+e.target.value;
+    if(v!==null&&!(v>=80&&v<=250)){ e.target.value=settings.height??''; return notify('身高合理範圍為 80–250 cm','err'); }
+    settings.height=v; if(!editing||!has(records.find(r=>r.date===editing)?.bmi)) autoBMI(); profileChanged();
+  };
+  ['search','from','to'].forEach(id=>$(id).addEventListener('input',renderTable));
+  $('btnClearFilter').onclick=()=>{ $('search').value=$('from').value=$('to').value=''; renderTable(); };
+  $('table').addEventListener('click',e=>{
+    const t=e.target.closest('[data-sort],[data-edit],[data-del]'); if(!t) return;
+    if(t.dataset.edit) editRecord(t.dataset.edit);
+    else if(t.dataset.del) deleteRecord(t.dataset.del);
+    else { const k=t.dataset.sort; sortDir=sortKey===k?-sortDir:1; sortKey=k; renderTable(); }
+  });
+  $('ranges').onclick=e=>{ const v=e.target.dataset.range; if(!v)return; settings.range=v; save(); renderControls(); renderCharts(); };
+  $('picks').onclick=e=>{ const v=e.target.dataset.pick; if(!v)return; settings.picks=settings.picks.includes(v)?settings.picks.filter(x=>x!==v):[...settings.picks,v]; save(); renderControls(); renderCharts(); };
+  $('btnExport').onclick=exportExcel; $('btnBackup').onclick=backup;
+  for(const [btn,input,fn] of [['btnImport','fileImport',openImport],['btnRestore','fileRestore',restore]]){
+    $(btn).onclick=()=>$(input).click();
+    $(input).onchange=e=>{ const f=e.target.files[0]; e.target.value=''; if(f) fn(f); };
+  }
+  $('mapOk').onclick=runImport; $('mapCancel').onclick=()=>$('mapDlg').close();
+  let timer, width=innerWidth;
+  addEventListener('resize',()=>{ if(innerWidth===width||window.Chart) return; width=innerWidth; clearTimeout(timer); timer=setTimeout(renderCharts,150); });
+  // 另一個分頁修改資料時同步，避免互相覆蓋
+  addEventListener('storage',e=>{ if(e.key===KEY){ load(); fillProfile(); applyTheme(); resetForm(); renderControls(); renderAll(); } });
+  resetForm(); renderControls(); renderAll();
+}
+/* 先啟動介面，再非同步載入 Chart.js 與 SheetJS（網路慢或離線都不會卡住畫面）。
+   若要完全內嵌，可將兩個函式庫的 .min.js 內容各放進一個 <script>，置於本段程式之前。 */
+function loadLib(global,src,done){
+  if(window[global]) return;
+  const s=document.createElement('script'); s.src=src; s.async=true;
+  if(done) s.onload=done; s.onerror=()=>s.remove(); document.head.appendChild(s);
+}
+init();
+loadLib('Chart','https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js',renderCharts);
+loadLib('XLSX','https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js');
+</script>
+</body>
+</html>
